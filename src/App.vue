@@ -31,4 +31,12 @@ onMounted(() => gallery.loadGallery())
     <AppFooter />
     <UploadDialog />
   </main>
+  <div class="rotate-notice" role="alert" aria-live="polite">
+    <div class="rotate-notice-inner">
+      <div class="rotate-glyph" aria-hidden="true" />
+      <strong>Please rotate your device</strong>
+      <span>請旋轉您的裝置</span>
+      <small>Harbour Edition is best viewed in landscape.<br />海港時刻以橫向模式呈現</small>
+    </div>
+  </div>
 </template>
