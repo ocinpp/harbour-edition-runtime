@@ -1,5 +1,80 @@
-# Vue 3 + TypeScript + Vite
+# Harbour Edition Runtime
 
-This template should help get you started developing with Vue 3 and TypeScript in Vite. The template uses Vue 3 `<script setup>` SFCs, check out the [script setup docs](https://v3.vuejs.org/api/sfc-script-setup.html#sfc-script-setup) to learn more.
+Harbour Edition is a responsive community photo-wall prototype based on the Harbour Edition Figma concept. It presents a Hong Kong harbour editorial layout with a variable-size 1:1 mosaic, local Pexels imagery, split-flap photo transitions, and a backend-ready gallery data boundary.
 
-Learn more about the recommended Project Setup and IDE Support in the [Vue Docs TypeScript Guide](https://vuejs.org/guide/typescript/overview.html#project-setup).
+## Stack
+
+- Vue 3 with `<script setup>` and TypeScript
+- Vite
+- Pinia
+- Tailwind CSS v4
+- GSAP
+- Vitest and Vue Test Utils
+
+## Features
+
+- Responsive Harbour Edition poster layout
+- Typed `xs`, `sm`, `md`, `lg`, and `hero` square tile variants
+- 24 local Pexels photo assets for a non-repeating initial wall
+- Randomized one-tile-at-a-time photo rotation every 4.2 seconds
+- Airport-board-inspired four-half split-flap transition
+- Reduced-motion support through `prefers-reduced-motion`
+- Live clock and editorial status card
+- Local upload preview flow for prototype testing
+- Replaceable gallery repository for future API integration
+
+## Getting started
+
+```sh
+npm install
+npm run dev
+```
+
+The development server runs on the Vite default port, `http://localhost:5173`.
+
+## Scripts
+
+| Command | Purpose |
+| --- | --- |
+| `npm run dev` | Start the Vite development server |
+| `npm run build` | Typecheck and create a production build |
+| `npm run preview` | Preview the production build |
+| `npm test` | Run the Vitest suite once |
+| `npm run test:watch` | Run Vitest in watch mode |
+| `npm run typecheck` | Run `vue-tsc` without building |
+
+## Project structure
+
+```text
+src/
+  components/       Harbour layout and interactive UI components
+  composables/      Clock, GSAP reveal, and photo rotation behavior
+  data/             Typed mock photos and the local Pexels pool
+  services/         Repository boundary for future API integration
+  stores/            Pinia gallery and UI state
+  types/             Shared gallery and tile types
+  utils/             Tile sizing and placement helpers
+public/photos/      Local static prototype images
+```
+
+## Architecture notes
+
+The UI reads photos through `src/services/galleryRepository.ts`. The current `MockGalleryRepository` returns local typed data, so it can later be replaced by an HTTP implementation without changing the components or Pinia store contract.
+
+Tile placement is represented by typed grid coordinates and size tokens. `PhotoTile.vue` owns the split-flap transition, while `usePhotoRotation.ts` chooses a randomized queue of tile positions and avoids duplicate images currently visible on the wall.
+
+The upload dialog creates local object URLs only. It is intentionally a prototype flow and does not persist files to a backend yet.
+
+## Photo assets
+
+The local harbour and Hong Kong city images are sourced from [Pexels](https://www.pexels.com/) for prototype use. They are stored in `public/photos/` so the app does not depend on runtime image hotlinking or an API key.
+
+## Validation
+
+The repository is expected to pass:
+
+```sh
+npm test
+npm run typecheck
+npm run build
+```
