@@ -16,9 +16,10 @@ Harbour Edition is a responsive community photo-wall prototype based on the Harb
 - Responsive Harbour Edition poster layout
 - Typed `xs`, `sm`, `md`, `lg`, and `hero` square tile variants
 - 24 local Pexels photo assets for a non-repeating initial wall
-- Randomized one-tile-at-a-time photo rotation every 4.2 seconds
-- Airport-board-inspired four-half split-flap transition
+- Randomized photo rotation every 4.2 seconds, rippling to the nearest neighbouring tile
+- Airport-board-inspired split-flap transition with a single falling leaf and rotation-linked shading
 - Reduced-motion support through `prefers-reduced-motion`
+- Rotation pauses while the browser tab is hidden
 - Live clock and editorial status card
 - Local upload preview flow for prototype testing
 - Replaceable gallery repository for future API integration
@@ -61,7 +62,7 @@ public/photos/      Local static prototype images
 
 The UI reads photos through `src/services/galleryRepository.ts`. The current `MockGalleryRepository` returns local typed data, so it can later be replaced by an HTTP implementation without changing the components or Pinia store contract.
 
-Tile placement is represented by typed grid coordinates and size tokens. `PhotoTile.vue` owns the split-flap transition, while `usePhotoRotation.ts` chooses a randomized queue of tile positions and avoids duplicate images currently visible on the wall.
+Tile placement is represented by typed grid coordinates and size tokens. `PhotoTile.vue` owns the split-flap transition, while `usePhotoRotation.ts` chooses a randomized queue of tile positions, cascades each flip to its nearest queued neighbour, and avoids duplicate images currently visible on the wall.
 
 The upload dialog creates local object URLs only. It is intentionally a prototype flow and does not persist files to a backend yet.
 

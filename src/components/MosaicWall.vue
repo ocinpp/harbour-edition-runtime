@@ -16,7 +16,7 @@ usePhotoRotation()
   <section ref="wall" class="mosaic-wrap" aria-labelledby="wall-title">
     <div class="mosaic-heading">
       <span id="wall-title">COMMUNITY PHOTO WALL</span>
-      <small><span class="rotation-dot" /> ONE TILE AT A TIME · 1:1 TILE SYSTEM</small>
+      <small><span class="rotation-dot" /> RIPPLING FLIPS · 1:1 TILE SYSTEM</small>
     </div>
     <div class="mosaic-wall">
       <PhotoTile
