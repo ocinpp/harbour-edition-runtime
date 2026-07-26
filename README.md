@@ -24,6 +24,16 @@ Harbour Edition is a responsive community photo-wall prototype based on the Harb
 - Local upload preview flow for prototype testing
 - Replaceable gallery repository for future API integration
 
+## Responsive modes
+
+The layout is orientation- and width-aware, driven entirely by CSS media queries in `src/style.css`. There are three display states:
+
+- **Portrait — rotate-device notice.** In any portrait orientation the poster is hidden and a full-screen notice (`.rotate-notice`, rendered in `App.vue`) asks the visitor to rotate their device. The poster is designed for landscape viewing, so this avoids a cramped portrait render. The notice's device glyph animates and respects `prefers-reduced-motion`.
+- **Landscape, full design (`min-width: 1200px`).** The complete poster: feature panel, photo wall, editorial header, sidebar, and action rail. A `max-height: 860px` refinement compacts spacing on short desktop windows without changing the layout.
+- **Landscape, exhibition mode (`max-width: 1199px`).** A wall-first layout for kiosk and tablet-scale screens. The feature panel, sidebar, and action rail are hidden so the photo wall expands to the full available width.
+
+Landscape has exactly these two tiers, split at 1200px. Both editorial header blocks — the header note (`.header-note`) and the community story (`.header-story`) — stay visible in both tiers.
+
 ## Getting started
 
 ```sh
@@ -63,6 +73,8 @@ public/photos/      Local static prototype images
 The UI reads photos through `src/services/galleryRepository.ts`. The current `MockGalleryRepository` returns local typed data, so it can later be replaced by an HTTP implementation without changing the components or Pinia store contract.
 
 Tile placement is represented by typed grid coordinates and size tokens. `PhotoTile.vue` owns the split-flap transition, while `usePhotoRotation.ts` chooses a randomized queue of tile positions, cascades each flip to its nearest queued neighbour, and avoids duplicate images currently visible on the wall.
+
+The poster stage (`.poster-stage`) is a CSS grid with two columns (feature panel + wall) and explicit rows so that the wall heading (`.mosaic-heading`) sits in its own row directly above the tiles, while the feature panel (`.feature-panel`) and the photo wall tile grid (`.mosaic-wall`) share the same grid row — giving them perfectly aligned top and bottom edges. `MosaicWall.vue` uses `display: contents` on its wrapper so the heading and tile grid participate directly in the stage grid, and the feature panel stretches to match the wall's `14 / 6` aspect-ratio height.
 
 The upload dialog creates local object URLs only. It is intentionally a prototype flow and does not persist files to a backend yet.
 
