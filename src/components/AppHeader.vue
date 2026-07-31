@@ -3,7 +3,7 @@ import { useLiveClock } from '../composables/useLiveClock'
 import HarbourLogo from './HarbourLogo.vue'
 import HarbourIcon from './HarbourIcon.vue'
 
-const { time, date } = useLiveClock()
+const { time, date, weekday } = useLiveClock()
 </script>
 
 <template>
@@ -27,7 +27,7 @@ const { time, date } = useLiveClock()
     <div class="live-card">
       <strong>• LIVE / 即時更新</strong>
       <time>{{ time }}</time>
-      <span>{{ date }}<br />WED 星期三</span>
+      <span>{{ date }}<br />{{ weekday }}</span>
     </div>
   </header>
 </template>
