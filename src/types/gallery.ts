@@ -28,6 +28,7 @@ export interface PhotoTile {
   caption?: string
   imageUrl?: string
   isLocal?: boolean
+  featuredUntil?: number
 }
 
 export interface CommunityMember {

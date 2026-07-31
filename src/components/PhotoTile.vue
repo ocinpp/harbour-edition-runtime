@@ -21,6 +21,28 @@ let fallbackTimer: number | undefined
 let flipToken = 0
 let settlePending: (() => void) | undefined
 
+// The "NEW" badge self-clears when its featured window elapses, before rotation replaces the tile.
+const now = ref(Date.now())
+let badgeTimer: number | undefined
+const isFeatured = computed(() => !!props.tile.featuredUntil && props.tile.featuredUntil > now.value)
+
+function scheduleBadgeExpiry(featuredUntil?: number) {
+  if (badgeTimer) window.clearTimeout(badgeTimer)
+  badgeTimer = undefined
+  if (!featuredUntil) return
+  const remaining = featuredUntil - Date.now()
+  if (remaining <= 0) {
+    now.value = Date.now()
+    return
+  }
+  badgeTimer = window.setTimeout(() => {
+    now.value = Date.now()
+    badgeTimer = undefined
+  }, remaining)
+}
+
+watch(() => props.tile.featuredUntil, scheduleBadgeExpiry, { immediate: true })
+
 // Snap any in-flight flip to its finished state so a flap is never left edge-on.
 function settlePreviousFlip() {
   settlePending?.()
@@ -130,6 +152,7 @@ onBeforeUnmount(() => {
   settlePending = undefined
   flipTimeline?.kill()
   if (fallbackTimer) window.clearTimeout(fallbackTimer)
+  if (badgeTimer) window.clearTimeout(badgeTimer)
 })
 </script>
 
@@ -170,6 +193,6 @@ onBeforeUnmount(() => {
       </span>
       <span class="shoreline" />
     </template>
-    <span v-if="tile.isLocal" class="local-badge">NEW</span>
+    <span v-if="isFeatured" class="local-badge">NEW</span>
   </button>
 </template>

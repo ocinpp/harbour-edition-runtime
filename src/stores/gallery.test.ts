@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
-import { useGalleryStore } from './gallery'
+import { FEATURED_DURATION_MS, useGalleryStore } from './gallery'
 import { QUOTE_SLOT, spanForSize } from '../utils/tileLayout'
 
 beforeEach(() => {
@@ -9,7 +9,10 @@ beforeEach(() => {
   vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => undefined)
 })
 
-afterEach(() => vi.restoreAllMocks())
+afterEach(() => {
+  vi.useRealTimers()
+  vi.restoreAllMocks()
+})
 
 describe('gallery store', () => {
   it('loads typed mock gallery data through the repository boundary', async () => {
@@ -94,5 +97,38 @@ describe('gallery store', () => {
     expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:photo-0.jpg')
     gallery.$dispose()
     expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:photo-10.jpg')
+  })
+
+  it('keeps a freshly uploaded photo exempt from rotation while featured', async () => {
+    vi.useFakeTimers()
+    const gallery = useGalleryStore()
+    await gallery.loadGallery()
+
+    gallery.addLocalPhoto(new File(['fresh'], 'fresh.jpg', { type: 'image/jpeg' }))
+    const index = gallery.photos.findIndex((photo) => photo.imageUrl === 'blob:fresh.jpg')
+
+    vi.advanceTimersByTime(FEATURED_DURATION_MS - 1)
+    gallery.rotatePhoto(index)
+
+    expect(gallery.photos[index].imageUrl).toBe('blob:fresh.jpg')
+    expect(gallery.photos[index].isLocal).toBe(true)
+  })
+
+  it('releases an expired upload back into the rotation pool and revokes its blob URL', async () => {
+    vi.useFakeTimers()
+    const gallery = useGalleryStore()
+    await gallery.loadGallery()
+
+    gallery.addLocalPhoto(new File(['fresh'], 'fresh.jpg', { type: 'image/jpeg' }))
+    const index = gallery.photos.findIndex((photo) => photo.imageUrl === 'blob:fresh.jpg')
+
+    vi.advanceTimersByTime(FEATURED_DURATION_MS)
+    gallery.rotatePhoto(index)
+
+    expect(gallery.photos[index].imageUrl).not.toBe('blob:fresh.jpg')
+    expect(gallery.photos[index].imageUrl?.startsWith('/photos/')).toBe(true)
+    expect(gallery.photos[index].isLocal).toBe(false)
+    expect(gallery.photos[index].featuredUntil).toBeUndefined()
+    expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:fresh.jpg')
   })
 })

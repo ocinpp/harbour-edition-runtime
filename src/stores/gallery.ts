@@ -4,6 +4,9 @@ import { pexelsPhotoPool } from '../data/mockPhotos'
 import { galleryRepository } from '../services/galleryRepository'
 import type { CommunityMember, PhotoTile } from '../types/gallery'
 
+// Uploads stay featured (badge shown, exempt from rotation) for this long, then rejoin the pool.
+export const FEATURED_DURATION_MS = 30_000
+
 export const useGalleryStore = defineStore('gallery', () => {
   const photos = ref<PhotoTile[]>([])
   const members = ref<CommunityMember[]>([])
@@ -35,7 +38,9 @@ export const useGalleryStore = defineStore('gallery', () => {
 
   function rotatePhoto(index: number) {
     const photo = photos.value[index]
-    if (!photo || photo.isLocal) return
+    if (!photo) return
+    // A freshly uploaded photo stays put until its featured window elapses.
+    if (photo.featuredUntil && photo.featuredUntil > Date.now()) return
     const currentIndex = photo.imageUrl ? pexelsPhotoPool.indexOf(photo.imageUrl) : -1
     const usedByOtherTiles = new Set(
       photos.value.filter((_, candidateIndex) => candidateIndex !== index).map((candidate) => candidate.imageUrl),
@@ -44,7 +49,9 @@ export const useGalleryStore = defineStore('gallery', () => {
       pexelsPhotoPool[(currentIndex + offset + 1) % pexelsPhotoPool.length],
     ).find((candidate) => !usedByOtherTiles.has(candidate))
     if (!nextImage) return
-    photos.value[index] = { ...photo, imageUrl: nextImage }
+    // A released upload rejoins the pool, so drop its blob URL and local markers.
+    if (photo.isLocal) revokeLocalObjectUrl(photo.imageUrl)
+    photos.value[index] = { ...photo, imageUrl: nextImage, isLocal: false, featuredUntil: undefined }
   }
 
   function revokeLocalObjectUrl(imageUrl?: string) {
@@ -76,6 +83,7 @@ export const useGalleryStore = defineStore('gallery', () => {
       alt: file.name,
       imageUrl,
       isLocal: true,
+      featuredUntil: Date.now() + FEATURED_DURATION_MS,
     }
   }
 

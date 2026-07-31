@@ -22,7 +22,7 @@ Harbour Edition is a responsive community photo-wall prototype based on the Harb
 - Reduced-motion support through `prefers-reduced-motion`
 - Rotation pauses while the browser tab is hidden
 - Live clock fixed to the `Asia/Hong_Kong` timezone and editorial status card
-- Local upload previews that replace existing `xs` wall slots and clean up browser object URLs
+- Local upload previews that replace existing `xs` wall slots, show a temporary `NEW` badge, and clean up browser object URLs
 - Replaceable gallery repository for future API integration
 
 ## Responsive modes
@@ -79,7 +79,7 @@ The editorial note is a first-class mosaic item rather than a visual overlay. `Q
 
 The poster stage (`.poster-stage`) is a CSS grid with two columns (feature panel + wall) and explicit rows so that the wall heading (`.mosaic-heading`) sits in its own row directly above the tiles, while the feature panel (`.feature-panel`) and the photo wall tile grid (`.mosaic-wall`) share the same grid row — giving them perfectly aligned top and bottom edges. `MosaicWall.vue` uses `display: contents` on its wrapper so the heading and tile grid participate directly in the stage grid, and the feature panel stretches to match the wall's `14 / 6` aspect-ratio height.
 
-The upload dialog creates local object URLs only. New previews cycle through existing `xs` positions on the right side of the wall instead of expanding the grid. Replaced and active object URLs are revoked when appropriate. This remains a prototype flow and does not persist files to a backend yet.
+The upload dialog creates local object URLs only. New previews cycle through existing `xs` positions on the right side of the wall instead of expanding the grid. A freshly uploaded photo is *featured* for a fixed window (`FEATURED_DURATION_MS` in `src/stores/gallery.ts`, 30 seconds): it shows a `NEW` badge and is exempt from rotation. When the window elapses the badge clears on its own, and the tile rejoins normal rotation — the next rotation pass swaps it back into the shared photo pool and revokes its object URL. This keeps the wall from locking up under heavy upload volume, since only recent uploads are ever held in place. Replaced and active object URLs are revoked when appropriate. This remains a prototype flow and does not persist files to a backend yet.
 
 ## Photo assets
 
