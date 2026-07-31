@@ -12,6 +12,11 @@ export function useLiveClock() {
       .toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })
       .toUpperCase(),
   )
+  const weekday = computed(() => {
+    const en = now.value.toLocaleDateString('en-GB', { weekday: 'short' }).toUpperCase()
+    const zh = now.value.toLocaleDateString('zh-HK', { weekday: 'long' })
+    return `${en} ${zh}`
+  })
 
   onMounted(() => {
     timer = window.setInterval(() => {
@@ -23,5 +28,5 @@ export function useLiveClock() {
     if (timer) window.clearInterval(timer)
   })
 
-  return { now, time, date }
+  return { now, time, date, weekday }
 }
