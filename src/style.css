@@ -43,6 +43,7 @@ button {
 
 /* Shell and header */
 .poster-shell {
+  --sidebar-column-width: 13rem;
   display: flex;
   flex-direction: column;
   width: min(100%, 1680px);
@@ -55,7 +56,7 @@ button {
 
 .app-header {
   display: grid;
-  grid-template-columns: minmax(17rem, 1.6fr) minmax(9rem, .8fr) minmax(11rem, 1fr) 11.5rem;
+  grid-template-columns: minmax(17rem, 1.6fr) minmax(9rem, .8fr) minmax(11rem, 1fr) var(--sidebar-column-width);
   align-items: center;
   gap: 1.35rem;
   min-height: 7rem;
@@ -65,21 +66,30 @@ button {
 .brand-lockup {
   display: flex;
   align-items: center;
-  gap: 1rem;
+  gap: clamp(.75rem, 1.2vw, 1rem);
+}
+
+.brand-copy {
+  min-width: 0;
+  transform: translateY(-.08rem);
 }
 
 .brand-lockup h1 {
   margin: 0;
-  font-size: clamp(1.2rem, 2vw, 1.8rem);
-  letter-spacing: .02em;
-  line-height: 1;
+  font-size: clamp(1.15rem, 1.85vw, 1.85rem);
+  font-weight: 500;
+  letter-spacing: .045em;
+  line-height: .98;
+  white-space: nowrap;
 }
 
 .brand-lockup p {
-  margin: .35rem 0 0;
-  font-size: .95rem;
-  font-weight: 700;
-  letter-spacing: .45em;
+  margin: clamp(.35rem, .55vw, .55rem) 0 0;
+  font-size: clamp(.78rem, 1.05vw, 1.05rem);
+  font-weight: 600;
+  letter-spacing: .5em;
+  line-height: 1;
+  white-space: nowrap;
 }
 
 .header-note,
@@ -111,6 +121,7 @@ button {
 
 .live-card {
   position: relative;
+  width: 100%;
   padding: .65rem .8rem .7rem;
   border: 1px solid #e9ddbf;
   border-radius: 3px;
@@ -150,7 +161,7 @@ button {
 /* Stage and wall */
 .poster-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 13rem;
+  grid-template-columns: minmax(0, 1fr) var(--sidebar-column-width);
   gap: 1.25rem;
   padding-bottom: 1.25rem;
 }
