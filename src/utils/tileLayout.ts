@@ -1,5 +1,7 @@
 import type { TileSize } from '../types/gallery'
 
+export const QUOTE_SLOT = { column: 5, row: 4, size: 'md' as const }
+
 export const TILE_SPANS: Record<TileSize, number> = {
   xs: 1,
   sm: 2,
