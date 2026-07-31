@@ -10,7 +10,7 @@ const { time, date, weekday } = useLiveClock()
   <header class="app-header">
     <div class="brand-lockup">
       <HarbourLogo />
-      <div>
+      <div class="brand-copy">
         <h1>HARBOUR EDITION</h1>
         <p>海 港 時 刻</p>
       </div>

@@ -1,22 +1,40 @@
 <template>
-  <svg viewBox="0 0 82 82" fill="none" aria-label="Harbour Edition logo" role="img" class="harbour-logo">
-    <circle cx="41" cy="41" r="39.5" />
-    <path d="M20 44.5C25.5 46.8 29 45.5 33.5 43.1C38.4 40.5 41.5 40.9 46 43.7C50.2 46.3 54.6 46.4 61.8 43.4" />
-    <path d="M24 16V34M35 16V34M24 25H35" />
-    <path d="M45 47V64M45 47H58M45 55.5H56M45 64H58" />
+  <svg
+    viewBox="0 0 96 96"
+    fill="none"
+    role="img"
+    aria-labelledby="harbour-logo-title harbour-logo-description"
+    focusable="false"
+    class="harbour-logo"
+  >
+    <title id="harbour-logo-title">Harbour Edition</title>
+    <desc id="harbour-logo-description">The letters H and E divided by a harbour wave inside a circle</desc>
+    <circle class="logo-ring" cx="48" cy="48" r="43.25" />
+    <path class="logo-wave" d="M24 48C30 51.5 36 51.5 42 48C46 45.5 50 45.5 54 48C60 51.5 66 51.5 72 48" />
+    <path class="logo-letter" d="M30 23V41M43 23V41M30 32H43" />
+    <path class="logo-letter" d="M53 55V73M53 55H67M53 64H65M53 73H67" />
   </svg>
 </template>
 
 <style scoped>
 .harbour-logo {
-  width: 82px;
-  height: 82px;
+  display: block;
+  flex: 0 0 auto;
+  width: clamp(4rem, 5.25vw, 5.5rem);
+  height: auto;
+  aspect-ratio: 1;
   color: var(--ink);
+  shape-rendering: geometricPrecision;
 }
-.harbour-logo :is(circle, path) {
+
+.harbour-logo :is(.logo-ring, .logo-wave, .logo-letter) {
   stroke: currentColor;
-  stroke-width: 1.8;
+  stroke-width: 2.15;
   stroke-linecap: round;
   stroke-linejoin: round;
+}
+
+.logo-ring {
+  stroke-width: 2.3;
 }
 </style>
