@@ -5,8 +5,8 @@ import { useLiveClock } from './useLiveClock'
 
 const Harness = defineComponent({
   setup() {
-    const { weekday } = useLiveClock()
-    return () => h('div', weekday.value)
+    const { time, date, weekday } = useLiveClock()
+    return () => h('div', `${time.value}|${date.value}|${weekday.value}`)
   },
 })
 
@@ -18,12 +18,12 @@ afterEach(() => {
   vi.useRealTimers()
 })
 
-describe('useLiveClock weekday', () => {
-  it('formats a Wednesday as English abbreviation plus zh-HK long weekday', () => {
-    vi.setSystemTime(new Date(2024, 0, 3, 12, 0, 0))
+describe('useLiveClock', () => {
+  it('formats the live time and date in the Hong Kong timezone', () => {
+    vi.setSystemTime(new Date('2024-01-03T18:30:00Z'))
     const wrapper = mount(Harness)
 
-    expect(wrapper.text()).toBe('WED 星期三')
+    expect(wrapper.text()).toBe('02:30|04 JAN 2024|THU 星期四')
 
     wrapper.unmount()
   })

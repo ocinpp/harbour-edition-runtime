@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia'
-import { computed, ref } from 'vue'
+import { computed, onScopeDispose, ref } from 'vue'
 import { pexelsPhotoPool } from '../data/mockPhotos'
 import { galleryRepository } from '../services/galleryRepository'
 import type { CommunityMember, PhotoTile } from '../types/gallery'
@@ -9,6 +9,8 @@ export const useGalleryStore = defineStore('gallery', () => {
   const members = ref<CommunityMember[]>([])
   const selectedPhotoId = ref<string | null>(null)
   const isLoading = ref(true)
+  const localObjectUrls = new Set<string>()
+  let nextUploadSlot = 0
 
   const selectedPhoto = computed(() =>
     photos.value.find((photo) => photo.id === selectedPhotoId.value),
@@ -20,8 +22,10 @@ export const useGalleryStore = defineStore('gallery', () => {
       galleryRepository.listPhotos(),
       galleryRepository.listMembers(),
     ])
+    revokeLocalObjectUrls()
     photos.value = loadedPhotos
     members.value = loadedMembers
+    nextUploadSlot = 0
     isLoading.value = false
   }
 
@@ -43,19 +47,39 @@ export const useGalleryStore = defineStore('gallery', () => {
     photos.value[index] = { ...photo, imageUrl: nextImage }
   }
 
-  function addLocalPhoto(file: File) {
-    const id = `local-${Date.now()}`
-    photos.value.push({
-      id,
-      size: 'xs',
-      tone: 'sky',
-      column: 14,
-      row: 1,
-      alt: file.name,
-      imageUrl: URL.createObjectURL(file),
-      isLocal: true,
-    })
+  function revokeLocalObjectUrl(imageUrl?: string) {
+    if (!imageUrl || !localObjectUrls.delete(imageUrl)) return
+    URL.revokeObjectURL(imageUrl)
   }
+
+  function revokeLocalObjectUrls() {
+    localObjectUrls.forEach((imageUrl) => URL.revokeObjectURL(imageUrl))
+    localObjectUrls.clear()
+  }
+
+  function addLocalPhoto(file: File) {
+    const uploadSlots = photos.value
+      .map((photo, index) => ({ photo, index }))
+      .filter(({ photo }) => photo.size === 'xs')
+      .sort(({ photo: left }, { photo: right }) => right.column - left.column || left.row - right.row)
+    const slot = uploadSlots[nextUploadSlot % uploadSlots.length]
+    if (!slot) return
+
+    nextUploadSlot += 1
+    revokeLocalObjectUrl(slot.photo.imageUrl)
+    const imageUrl = URL.createObjectURL(file)
+    localObjectUrls.add(imageUrl)
+    if (selectedPhotoId.value === slot.photo.id) selectedPhotoId.value = null
+    photos.value[slot.index] = {
+      ...slot.photo,
+      id: `local-${Date.now()}-${nextUploadSlot}`,
+      alt: file.name,
+      imageUrl,
+      isLocal: true,
+    }
+  }
+
+  onScopeDispose(revokeLocalObjectUrls)
 
   return {
     photos,

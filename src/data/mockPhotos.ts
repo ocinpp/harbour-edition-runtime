@@ -32,7 +32,6 @@ export const mockPhotos: PhotoTile[] = [
   { id: 's-01', size: 'sm', tone: 'sage', column: 1, row: 5, alt: 'Green harbour buildings' },
   { id: 's-02', size: 'sm', tone: 'ochre', column: 3, row: 5, alt: 'Warm city lights' },
   { id: 'm-01', size: 'md', tone: 'harbour', column: 5, row: 1, alt: 'Hong Kong skyline over water' },
-  { id: 'm-02', size: 'md', tone: 'stone', column: 5, row: 4, alt: 'City blocks reflected in the harbour' },
   { id: 's-03', size: 'sm', tone: 'ochre', column: 8, row: 1, alt: 'Golden tower details' },
   { id: 's-04', size: 'sm', tone: 'harbour', column: 8, row: 3, alt: 'Harbour wall and towers' },
   { id: 's-05', size: 'sm', tone: 'sage', column: 8, row: 5, alt: 'Sage green skyline' },
